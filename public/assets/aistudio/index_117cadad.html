@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Absensi dan Raport</title>
+<meta name="claude:search" content="Aplikasi absensi sederhana untuk guru. Absen harian (hadir, sakit, izin, alpa) diubah menjadi angka, dirata-rata per bulan selama 6 bulan, lalu menjadi nilai akhir dan raport kehadiran per siswa yang bisa dicetak. Data bisa disimpan ke file dan digabungkan dari beberapa guru menjadi satu data kelas. Tampilan seperti aplikasi ponsel dengan menu bawah. Mirip aplikasi presensi sekolah atau buku absen digital.">
+<style>
+:root{--bg:#EDF1F5;--card:#fff;--ink:#14213D;--mute:#5B6678;--line:#D5DCE5;--pri:#14213D;--onpri:#fff;--hl:#F2B705;
+--H:#1E8E5A;--S:#2D6CDF;--I:#B07A00;--A:#C6392F;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1623;--card:#182235;--ink:#E8EDF5;--mute:#9AA6B8;--line:#2A364B;--pri:#F2B705;--onpri:#14213D;--H:#3DBE84;--S:#6B9BFF;--I:#E6B038;--A:#FF7B6E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1623;--card:#182235;--ink:#E8EDF5;--mute:#9AA6B8;--line:#2A364B;--pri:#F2B705;--onpri:#14213D;--H:#3DBE84;--S:#6B9BFF;--I:#E6B038;--A:#FF7B6E;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;font-weight:800;margin:4px 0 2px}
+h2{font-size:1.05rem;font-weight:800;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-offset:1px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{background:var(--pri);color:var(--onpri);border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--A);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.nav button{flex:1;background:none;border:0;padding:12px 4px;font-weight:600;color:var(--mute);cursor:pointer;border-top:3px solid transparent}
+.nav button[aria-current="true"]{color:var(--ink);border-top-color:var(--hl)}
+.stu{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.stu:first-child{border-top:0}
+.stu .nm{flex:1 1 140px;font-weight:600}.stu small{display:block;color:var(--mute);font-weight:400}
+.seg{display:flex;gap:6px}
+.seg button{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-weight:800;cursor:pointer}
+.seg button.on{color:#fff;border-color:transparent}
+.seg .H.on{background:var(--H)}.seg .S.on{background:var(--S)}.seg .I.on{background:var(--I)}.seg .A.on{background:var(--A)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.big{font-size:1.6rem;font-weight:800}
+.empty{color:var(--mute);text-align:center;padding:18px 8px}
+.hint{font-size:.85rem;color:var(--mute);margin-top:8px}
+.rp{font-family:"Source Serif 4",Georgia,serif}
+.rp h2{font-size:1.3rem;text-align:center;margin:0}
+.rp .c{text-align:center;color:var(--mute);margin:2px 0 14px}
+.rp dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 14px}
+.rp dt{color:var(--mute)}.rp dd{margin:0;font-weight:600}
+.sum{display:flex;gap:12px;margin:14px 0;flex-wrap:wrap}
+.sum div{flex:1 1 120px;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.sig{display:flex;justify-content:flex-end;margin-top:28px}.sig div{text-align:center;min-width:180px}
+.sig i{display:block;height:56px}
+@media print{
+ .noprint{display:none!important}
+ :root{padding:0}body{background:#fff;color:#000;padding:0}main{max-width:none;padding:0}
+ .card{border:0;padding:0}.rp *{color:#000!important;border-color:#999!important}
+}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;font-size:.8rem}
+textarea:focus-visible{outline:3px solid var(--hl);outline-offset:1px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.panel ul{margin:6px 0 10px;padding-left:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="nav noprint" id="nav"></nav>
+<script>
+var KEY='absensi-raport-v1';
+var DEF={cfg:{sekolah:'Nama Sekolah',kelas:'Kelas 1',tahun:'2026/2027',wali:'',mulai:'2026-07',bobot:{H:100,S:75,I:60,A:0}},siswa:[],absen:{}};
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.cfg){S=JSON.parse(JSON.stringify(DEF))}
+var tab=S.siswa.length?'absen':'atur', tgl=new Date().toISOString().slice(0,10), pilih='', arm='';
+var ST={H:'Hadir',S:'Sakit',I:'Izin',A:'Alpa'};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function bulan(){var p=S.cfg.mulai.split('-'),y=+p[0],m=+p[1]-1,r=[];
+ for(var i=0;i<6;i++){var d=new Date(y,m+i,1);r.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),s:d.toLocaleDateString('id-ID',{month:'short',year:'2-digit'}),l:d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})})}
+ return r}
+function stat(id,ym){var c={H:0,S:0,I:0,A:0},n=0,t=0;
+ for(var d in S.absen){if(d.indexOf(ym)===0&&S.absen[d][id]){var s=S.absen[d][id];c[s]++;n++;t+=S.cfg.bobot[s]}}
+ c.n=n;c.nilai=n?t/n:null;return c}
+function akhir(id){var v=bulan().map(function(b){return stat(id,b.k).nilai}).filter(function(x){return x!==null});
+ return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
+function pred(n){if(n===null)return['-','Belum ada data'];
+ return n>=90?['A','Sangat baik']:n>=80?['B','Baik']:n>=70?['C','Cukup']:['D','Perlu pembinaan']}
+function f(n){return n===null?'-':(Math.round(n*10)/10).toString().replace('.',',')}
+function go(t){tab=t;arm='';info='';render()}
+function setCfg(k,v){S.cfg[k]=v;save();render()}
+function setBobot(k,v){S.cfg.bobot[k]=Math.max(0,Math.min(100,+v||0));save();render()}
+function tambah(){var n=document.getElementById('nm').value.trim(),i=document.getElementById('nis').value.trim();
+ if(!n)return;S.siswa.push({id:'s'+Date.now(),nama:n,nis:i});save();render()}
+function hapus(id){if(arm!==id){arm=id;render();return}
+ S.siswa=S.siswa.filter(function(s){return s.id!==id});
+ for(var d in S.absen){delete S.absen[d][id]}arm='';save();render()}
+function set(id,s){S.absen[tgl]=S.absen[tgl]||{};
+ if(S.absen[tgl][id]===s){delete S.absen[tgl][id]}else{S.absen[tgl][id]=s}save();render()}
+function semua(){S.absen[tgl]=S.absen[tgl]||{};S.siswa.forEach(function(s){if(!S.absen[tgl][s.id])S.absen[tgl][s.id]='H'});save();render()}
+function ubahTgl(v){if(v){tgl=v;render()}}
+function pilihSiswa(v){pilih=v;render()}
+function cetak(){try{window.print()}catch(e){}}
+
+function vAtur(){var c=S.cfg,b=bulan();
+ var h='<h1>Pengaturan</h1><p class="sub">Isi data kelas dan siswa. Semua tersimpan di perangkat ini.</p>';
+ h+='<div class="card"><h2>Data kelas</h2><label>Nama sekolah</label><input value="'+esc(c.sekolah)+'" onchange="setCfg(\'sekolah\',this.value)">';
+ h+='<div class="row"><div><label>Kelas</label><input value="'+esc(c.kelas)+'" onchange="setCfg(\'kelas\',this.value)"></div><div><label>Tahun ajaran</label><input value="'+esc(c.tahun)+'" onchange="setCfg(\'tahun\',this.value)"></div></div>';
+ h+='<label>Wali kelas</label><input value="'+esc(c.wali)+'" onchange="setCfg(\'wali\',this.value)">';
+ h+='<label>Bulan pertama (periode 6 bulan)</label><input type="month" value="'+c.mulai+'" onchange="if(this.value)setCfg(\'mulai\',this.value)">';
+ h+='<p class="hint">Periode: '+b[0].l+' sampai '+b[5].l+'.</p></div>';
+ h+='<div class="card"><h2>Angka untuk setiap status</h2><div class="row">';
+ for(var k in ST){h+='<div><label>'+ST[k]+'</label><input type="number" min="0" max="100" value="'+c.bobot[k]+'" onchange="setBobot(\''+k+'\',this.value)"></div>'}
+ h+='</div><p class="hint">Nilai bulan = rata-rata angka semua hari yang diabsen. Nilai akhir = rata-rata nilai bulan.</p></div>';
+ h+='<div class="card"><h2>Siswa ('+S.siswa.length+')</h2><div class="row"><div style="flex:2"><input id="nm" placeholder="Nama siswa"></div><div><input id="nis" placeholder="NIS"></div></div><p><button class="btn" onclick="tambah()">Tambah siswa</button></p>';
+ if(!S.siswa.length)h+='<p class="empty">Belum ada siswa. Tambahkan siswa pertama di atas.</p>';
+ S.siswa.forEach(function(s){h+='<div class="stu"><div class="nm">'+esc(s.nama)+(s.nis?'<small>NIS '+esc(s.nis)+'</small>':'')+'</div><button class="btn '+(arm===s.id?'danger':'ghost')+'" onclick="hapus(\''+s.id+'\')">'+(arm===s.id?'Yakin hapus?':'Hapus')+'</button></div>'});
+ return h+'</div>'}
+
+function vAbsen(){var h='<h1>Absen harian</h1><p class="sub">Ketuk status untuk tiap siswa. Ketuk lagi untuk membatalkan.</p>';
+ h+='<div class="card"><label style="margin-top:0">Tanggal</label><input type="date" value="'+tgl+'" onchange="ubahTgl(this.value)"><p><button class="btn ghost" onclick="semua()">Tandai yang belum diisi: hadir</button></p></div>';
+ if(!S.siswa.length)return h+'<div class="card empty">Belum ada siswa. Tambahkan di menu Atur.</div>';
+ var cur=S.absen[tgl]||{},cnt={H:0,S:0,I:0,A:0};
+ h+='<div class="card">';
+ S.siswa.forEach(function(s){var v=cur[s.id];if(v)cnt[v]++;
+  h+='<div class="stu"><div class="nm">'+esc(s.nama)+'</div><div class="seg">';
+  for(var k in ST){h+='<button class="'+k+(v===k?' on':'')+'" aria-label="'+ST[k]+' '+esc(s.nama)+'" aria-pressed="'+(v===k)+'" onclick="set(\''+s.id+'\',\''+k+'\')">'+k+'</button>'}
+  h+='</div></div>'});
+ h+='</div><p class="hint">H hadir, S sakit, I izin, A alpa. Hari ini: '+cnt.H+' hadir, '+cnt.S+' sakit, '+cnt.I+' izin, '+cnt.A+' alpa.</p>';
+ return h}
+
+function vNilai(){var b=bulan(),h='<h1>Nilai kehadiran</h1><p class="sub">'+esc(S.cfg.kelas)+', periode '+b[0].s+' sampai '+b[5].s+'.</p>';
+ if(!S.siswa.length)return h+'<div class="card empty">Belum ada siswa.</div>';
+ h+='<div class="card scroll"><table><tr><th>Nama</th>';
+ b.forEach(function(m){h+='<th>'+m.s+'</th>'});h+='<th>Akhir</th><th>Predikat</th></tr>';
+ S.siswa.forEach(function(s){var a=akhir(s.id);h+='<tr><td>'+esc(s.nama)+'</td>';
+  b.forEach(function(m){h+='<td>'+f(stat(s.id,m.k).nilai)+'</td>'});
+  h+='<td><b>'+f(a)+'</b></td><td><b>'+pred(a)[0]+'</b></td></tr>'});
+ return h+'</table></div><p class="hint">Tanda - berarti belum ada absen di bulan itu. Bulan kosong tidak dihitung.</p>'}
+
+function vRaport(){var b=bulan(),h='<h1 class="noprint">Raport</h1>';
+ if(!S.siswa.length)return h+'<div class="card empty">Belum ada siswa.</div>';
+ if(!pilih||!S.siswa.some(function(s){return s.id===pilih}))pilih=S.siswa[0].id;
+ var s=S.siswa.filter(function(x){return x.id===pilih})[0];
+ h+='<div class="card noprint"><label style="margin-top:0">Siswa</label><select onchange="pilihSiswa(this.value)">';
+ S.siswa.forEach(function(x){h+='<option value="'+x.id+'"'+(x.id===pilih?' selected':'')+'>'+esc(x.nama)+'</option>'});
+ h+='</select><p><button class="btn" onclick="cetak()">Cetak raport</button></p><p class="hint">Jika dialog cetak tidak muncul, buka aplikasi di peramban atau simpan sebagai PDF dari menu peramban.</p></div>';
+ var T={H:0,S:0,I:0,A:0,n:0},a=akhir(s.id),p=pred(a);
+ h+='<div class="card rp"><h2>'+esc(S.cfg.sekolah)+'</h2><p class="c">Raport kehadiran, '+b[0].l+' sampai '+b[5].l+'</p>';
+ h+='<dl><dt>Nama</dt><dd>'+esc(s.nama)+'</dd><dt>NIS</dt><dd>'+(esc(s.nis)||'-')+'</dd><dt>Kelas</dt><dd>'+esc(S.cfg.kelas)+'</dd><dt>Tahun ajaran</dt><dd>'+esc(S.cfg.tahun)+'</dd></dl>';
+ h+='<div class="scroll"><table><tr><th>Bulan</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Nilai</th></tr>';
+ b.forEach(function(m){var c=stat(s.id,m.k);['H','S','I','A','n'].forEach(function(k){T[k]+=c[k]});
+  h+='<tr><td>'+m.l+'</td><td>'+c.H+'</td><td>'+c.S+'</td><td>'+c.I+'</td><td>'+c.A+'</td><td>'+f(c.nilai)+'</td></tr>'});
+ h+='<tr><td><b>Total</b></td><td><b>'+T.H+'</b></td><td><b>'+T.S+'</b></td><td><b>'+T.I+'</b></td><td><b>'+T.A+'</b></td><td><b>'+f(a)+'</b></td></tr></table></div>';
+ h+='<div class="sum"><div><div class="big">'+f(a)+'</div>Nilai akhir</div><div><div class="big">'+p[0]+'</div>'+p[1]+'</div><div><div class="big">'+(T.n?f(T.H/T.n*100):'-')+'%</div>Kehadiran</div></div>';
+ h+='<div class="sig"><div>Wali kelas<i></i><b>'+(esc(S.cfg.wali)||'................')+'</b></div></div></div>';
+ return h}
+
+var imp=null,mode='mine',info='',expText='',repArm=false;
+function nz(t){return String(t||'').trim().toLowerCase()}
+function cari(s){var i,l;
+ if(nz(s.nis)){for(i=0;i<S.siswa.length;i++){if(nz(S.siswa[i].nis)===nz(s.nis))return S.siswa[i]}}
+ for(i=0;i<S.siswa.length;i++){l=S.siswa[i];if(nz(l.nama)===nz(s.nama)&&(!nz(l.nis)||!nz(s.nis)))return l}
+ return null}
+function rencana(d){var r={baru:0,tambah:0,sama:0,bentrok:0,peta:Object.create(null),add:[]};
+ d.siswa.forEach(function(s){var l=cari(s);
+  if(l){r.peta[s.id]=l.id}else{var nid='s'+Date.now()+Math.random().toString(36).slice(2,7);r.peta[s.id]=nid;r.add.push({id:nid,nama:s.nama,nis:s.nis});r.baru++}});
+ for(var dt in d.absen){for(var sid in d.absen[dt]){var lid=r.peta[sid];if(!lid)continue;
+  var cur=S.absen[dt]&&S.absen[dt][lid],st=d.absen[dt][sid];
+  if(!cur)r.tambah++;else if(cur===st)r.sama++;else r.bentrok++}}
+ return r}
+function gabung(){var r=rencana(imp);
+ imp.siswa.forEach(function(s){var l=cari(s);if(l&&!nz(l.nis)&&s.nis)l.nis=s.nis});
+ r.add.forEach(function(s){S.siswa.push(s)});
+ for(var dt in imp.absen){for(var sid in imp.absen[dt]){var lid=r.peta[sid];if(!lid)continue;
+  S.absen[dt]=S.absen[dt]||{};var cur=S.absen[dt][lid],st=imp.absen[dt][sid];
+  if(!cur||(cur!==st&&mode==='theirs'))S.absen[dt][lid]=st}}
+ info='Selesai: '+r.baru+' siswa baru, '+r.tambah+' absen ditambah, '+r.bentrok+(mode==='theirs'?' bentrok diganti data masuk.':' bentrok tetap memakai data Anda.');
+ imp=null;save();render()}
+function ganti(){if(!repArm){repArm=true;render();return}
+ var c=imp.cfg||{},cfg=JSON.parse(JSON.stringify(DEF.cfg));
+ ['sekolah','kelas','tahun','wali','mulai'].forEach(function(k){if(typeof c[k]==='string'&&c[k])cfg[k]=c[k].slice(0,80)});
+ if(!/^\d{4}-\d{2}$/.test(cfg.mulai))cfg.mulai=DEF.cfg.mulai;
+ if(c.bobot){for(var k in ST){var n=+c.bobot[k];if(isFinite(n))cfg.bobot[k]=Math.max(0,Math.min(100,n))}}
+ S={cfg:cfg,siswa:imp.siswa,absen:imp.absen};imp=null;repArm=false;info='Data diganti dengan isi file.';save();render()}
+function muat(t){var d;
+ try{d=JSON.parse(t)}catch(e){d=null}
+ if(!d||d.app!=='absensi-raport'||!Array.isArray(d.siswa)||!d.absen||typeof d.absen!=='object'){imp=null;info='Isi bukan data absensi yang valid.';render();return}
+ d.siswa=d.siswa.filter(function(s){return s&&typeof s.id==='string'&&s.id!=='__proto__'&&/^[\w-]{1,40}$/.test(s.id)&&typeof s.nama==='string'&&s.nama.trim()}).map(function(s){return{id:s.id,nama:s.nama.trim().slice(0,80),nis:String(s.nis||'').slice(0,30)}});
+ var ok=Object.create(null),ab={};d.siswa.forEach(function(s){ok[s.id]=1});
+ for(var dt in d.absen){if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)||!d.absen[dt]||typeof d.absen[dt]!=='object')continue;
+  for(var sid in d.absen[dt]){var st=d.absen[dt][sid];if(ok[sid]&&typeof st==='string'&&ST.hasOwnProperty(st)){(ab[dt]=ab[dt]||{})[sid]=st}}}
+ d.absen=ab;d.dari=String(d.dari||'').slice(0,60);
+ imp=d;info='';repArm=false;render()}
+function bacaFile(inp){var f=inp.files&&inp.files[0];if(!f)return;
+ if(f.size>5000000){imp=null;info='File terlalu besar.';render();return}
+ var r=new FileReader();r.onload=function(){muat(String(r.result))};r.onerror=function(){info='File tidak bisa dibaca.';render()};r.readAsText(f)}
+function tempel(){muat(document.getElementById('tp').value)}
+async function unduh(){
+ var txt=JSON.stringify({app:'absensi-raport',v:1,dari:S.cfg.wali||S.cfg.kelas,waktu:new Date().toISOString(),cfg:S.cfg,siswa:S.siswa,absen:S.absen});
+ expText=txt;info='';
+ var nama='absensi-'+String(S.cfg.kelas||'kelas').replace(/[^a-z0-9]+/gi,'-')+'-'+new Date().toISOString().slice(0,10)+'.json';
+ try{var d=window.claude&&await claude.use('downloads');
+  if(d){await d.save({filename:nama,data:txt});info='File tersimpan.'}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nama;document.body.appendChild(a);a.click();a.remove();info='Jika file tidak terunduh, salin teks di bawah.'}
+ }catch(e){info=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'File tidak bisa disimpan di sini. Salin teks di bawah.'}
+ render()}
+function vData(){
+ var h='<h1>Data</h1><p class="sub">Simpan data Anda, atau gabungkan data dari guru lain menjadi satu.</p>';
+ if(info)h+='<div class="card" role="status">'+esc(info)+'</div>';
+ h+='<div class="card"><h2>Kirim data Anda</h2><p class="hint" style="margin-top:0">Simpan file, lalu kirim ke guru yang menggabungkan. File berisi daftar siswa dan seluruh absen.</p><p><button class="btn" onclick="unduh()">Simpan file data</button></p>';
+ if(expText)h+='<label>Atau salin teks ini</label><textarea readonly rows="4" onclick="this.select()">'+esc(expText)+'</textarea>';
+ h+='</div><div class="card"><h2>Gabungkan data masuk</h2><label style="margin-top:0">Pilih file dari guru lain</label><input type="file" accept=".json,application/json,text/plain" onchange="bacaFile(this)">';
+ h+='<label>Atau tempel teks datanya</label><textarea id="tp" rows="3" placeholder="Tempel di sini"></textarea><p><button class="btn ghost" onclick="tempel()">Baca teks</button></p>';
+ if(imp){var r=rencana(imp);
+  h+='<div class="panel"><h2>Hasil pemeriksaan</h2><p style="margin:0">Dari: '+(esc(imp.dari)||'tidak diketahui')+'</p><ul><li>'+imp.siswa.length+' siswa di file, '+r.baru+' di antaranya belum ada di data Anda</li><li>'+r.tambah+' absen baru akan ditambahkan</li><li>'+r.sama+' absen sudah sama</li><li>'+r.bentrok+' absen bentrok (status berbeda pada siswa dan tanggal yang sama)</li></ul>';
+  h+='<label style="margin-top:0">Jika ada bentrok</label><select onchange="mode=this.value;render()"><option value="mine"'+(mode==='mine'?' selected':'')+'>Pakai data saya</option><option value="theirs"'+(mode==='theirs'?' selected':'')+'>Pakai data dari file</option></select>';
+  h+='<p><button class="btn" onclick="gabung()">Gabungkan sekarang</button></p><p><button class="btn '+(repArm?'danger':'ghost')+'" onclick="ganti()">'+(repArm?'Yakin ganti semua?':'Ganti semua data saya dengan file ini')+'</button></p></div>'}
+ return h+'<p class="hint">Siswa dicocokkan lewat NIS, atau lewat nama bila NIS kosong. Setelah digabung, menu Nilai dan Raport langsung memakai data gabungan.</p></div>'}
+function render(){
+ var v={atur:vAtur,absen:vAbsen,nilai:vNilai,raport:vRaport,data:vData};
+ document.getElementById('app').innerHTML=v[tab]();
+ var n=[['absen','Absen'],['nilai','Nilai'],['raport','Raport'],['data','Data'],['atur','Atur']];
+ document.getElementById('nav').innerHTML=n.map(function(x){return '<button onclick="go(\''+x[0]+'\')"'+(tab===x[0]?' aria-current="true"':'')+'>'+x[1]+'</button>'}).join('')}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Absensi Raport",
+  "description": "Aplikasi absensi harian siswa, rekap nilai kehadiran 6 bulan, raport kehadiran cetak/PDF, serta ekspor dan penggabungan data antar guru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

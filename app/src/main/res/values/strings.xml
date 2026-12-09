@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">Absensi Raport</string>
+    <string name="nav_absen">Absen</string>
+    <string name="nav_nilai">Nilai</string>
+    <string name="nav_raport">Raport</string>
+    <string name="nav_data">Data</string>
+    <string name="nav_atur">Atur</string>
+
+    <string name="title_absen">Absen harian</string>
+    <string name="sub_absen">Ketuk status untuk tiap siswa. Ketuk lagi untuk membatalkan.</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="btn_mark_all_present">Tandai yang belum diisi: hadir</string>
+    <string name="empty_students_go_atur">Belum ada siswa. Tambahkan di menu Atur.</string>
+    <string name="legend_status">H hadir, S sakit, I izin, A alpa.</string>
+    <string name="prev_day_desc">Hari sebelumnya</string>
+    <string name="next_day_desc">Hari berikutnya</string>
+    <string name="pick_date_desc">Pilih tanggal</string>
+
+    <string name="title_nilai">Nilai kehadiran</string>
+    <string name="empty_students">Belum ada siswa.</string>
+    <string name="hint_nilai">Tanda - berarti belum ada absen di bulan itu. Bulan kosong tidak dihitung.</string>
+
+    <string name="title_raport">Raport</string>
+    <string name="label_siswa">Siswa</string>
+    <string name="btn_print_raport">Cetak / Simpan PDF raport</string>
+    <string name="hint_print_raport">Gunakan dialog cetak sistem untuk mencetak langsung atau menyimpan sebagai file PDF.</string>
+    <string name="raport_header_prefix">Raport kehadiran</string>
+    <string name="label_nama">Nama</string>
+    <string name="label_nis">NIS</string>
+    <string name="label_kelas">Kelas</string>
+    <string name="label_tahun_ajaran">Tahun ajaran</string>
+    <string name="label_bulan">Bulan</string>
+    <string name="label_hadir">Hadir</string>
+    <string name="label_sakit">Sakit</string>
+    <string name="label_izin">Izin</string>
+    <string name="label_alpa">Alpa</string>
+    <string name="label_nilai">Nilai</string>
+    <string name="label_total">Total</string>
+    <string name="label_nilai_akhir">Nilai akhir</string>
+    <string name="label_kehadiran">Kehadiran</string>
+    <string name="label_wali_kelas">Wali kelas</string>
+
+    <string name="title_data">Data</string>
+    <string name="sub_data">Simpan data Anda, atau gabungkan data dari guru lain menjadi satu.</string>
+    <string name="section_send_data">Kirim data Anda</string>
+    <string name="hint_send_data">Simpan file, lalu kirim ke guru yang menggabungkan. File berisi daftar siswa dan seluruh absen.</string>
+    <string name="btn_save_file">Simpan file data</string>
+    <string name="btn_share_data">Bagikan file / teks</string>
+    <string name="btn_copy_text">Salin teks data</string>
+    <string name="label_or_copy_text">Atau salin teks ini</string>
+    <string name="section_merge_data">Gabungkan data masuk</string>
+    <string name="btn_pick_file">Pilih file dari guru lain</string>
+    <string name="label_or_paste_text">Atau tempel teks datanya</string>
+    <string name="placeholder_paste">Tempel di sini</string>
+    <string name="btn_read_text">Baca teks</string>
+    <string name="section_inspection">Hasil pemeriksaan</string>
+    <string name="label_conflict_mode">Jika ada bentrok</string>
+    <string name="conflict_mine">Pakai data saya</string>
+    <string name="conflict_theirs">Pakai data dari file</string>
+    <string name="btn_merge_now">Gabungkan sekarang</string>
+    <string name="btn_replace_all">Ganti semua data saya dengan file ini</string>
+    <string name="btn_replace_confirm">Yakin ganti semua?</string>
+    <string name="hint_data_match">Siswa dicocokkan lewat NIS, atau lewat nama bila NIS kosong. Setelah digabung, menu Nilai dan Raport langsung memakai data gabungan.</string>
+
+    <string name="title_atur">Pengaturan</string>
+    <string name="sub_atur">Isi data kelas dan siswa. Semua tersimpan di perangkat ini.</string>
+    <string name="section_class_data">Data kelas</string>
+    <string name="label_school_name">Nama sekolah</string>
+    <string name="label_start_month">Bulan pertama (periode 6 bulan)</string>
+    <string name="section_weights">Angka untuk setiap status</string>
+    <string name="hint_weights">Nilai bulan = rata-rata angka semua hari yang diabsen. Nilai akhir = rata-rata nilai bulan.</string>
+    <string name="placeholder_student_name">Nama siswa</string>
+    <string name="placeholder_student_nis">NIS</string>
+    <string name="btn_add_student">Tambah siswa</string>
+    <string name="empty_students_atur">Belum ada siswa. Tambahkan siswa pertama di atas.</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_delete_confirm">Yakin hapus?</string>
+</resources>
