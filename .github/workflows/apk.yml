@@ -1,5 +1,4 @@
-
-name: free
+name: Free
 on: [push]
 jobs:
   build:
@@ -13,6 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: |
           cp -n .env.example .env || true
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -20,4 +20,3 @@ jobs:
         with:
           name: aplikasi-apk
           path: app/build/outputs/apk/**/*.apk
-          
